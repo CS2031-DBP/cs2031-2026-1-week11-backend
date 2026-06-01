@@ -17,6 +17,15 @@ Este backend **ya está completamente implementado**. El objetivo del lab es con
 
 ---
 
+## Prerrequisitos
+
+- JDK 21 instalado. Verificar con:
+  ```bash
+  java -version
+  ```
+
+---
+
 ## Cómo ejecutar
 
 ```bash
@@ -44,14 +53,17 @@ src/main/java/lab/week11/backend/
 ├── student/
 │   ├── domain/          Student.java, StudentService.java
 │   ├── application/     StudentController.java
-│   └── infrastructure/  StudentRepository.java
+│   ├── infrastructure/  StudentRepository.java
+│   └── exception/       NotFoundException.java
 ├── course/
 │   ├── domain/          Course.java, CourseService.java
 │   ├── application/     CourseController.java
-│   └── infrastructure/  CourseRepository.java
+│   ├── infrastructure/  CourseRepository.java
+│   └── exception/       CourseNotFoundException.java
 ├── auth/                AuthController.java, RegisterRequest.java, AuthResponse.java
 ├── config/              CorsConfig.java
 ├── DataInitializer.java
+├── GlobalHandleExceptions.java
 └── LabWeek11BackendApplication.java
 ```
 
@@ -95,7 +107,7 @@ Al arrancar, `DataInitializer` inserta automáticamente los siguientes registros
 | `GET` | `/student` | Listar todos los estudiantes | — |
 | `GET` | `/student/{id}` | Obtener un estudiante por id | — |
 | `POST` | `/student` | Crear un estudiante | Ver abajo |
-| `PUT` | `/student/{id}` | Actualizar un estudiante | Ver abajo |
+| `PUT` | `/student/{id}` | Actualizar un estudiante (reemplaza todos los campos) | Ver abajo |
 | `DELETE` | `/student/{id}` | Eliminar un estudiante | — |
 | `GET` | `/student/{id}/courses` | Listar los cursos de un estudiante | — |
 | `POST` | `/student/{studentId}/enroll/{courseId}` | Matricular estudiante en un curso | — |
@@ -114,6 +126,8 @@ Al arrancar, `DataInitializer` inserta automáticamente los siguientes registros
   "password": "pass123"
 }
 ```
+
+> Los endpoints `POST` retornan **201 Created** con el recurso creado en el body y la URL en el header `Location`.
 
 ---
 
@@ -136,6 +150,8 @@ Al arrancar, `DataInitializer` inserta automáticamente los siguientes registros
   "credits": 4
 }
 ```
+
+> Los endpoints `POST` retornan **201 Created** con el recurso creado en el body y la URL en el header `Location`.
 
 ---
 
@@ -172,6 +188,8 @@ Al arrancar, `DataInitializer` inserta automáticamente los siguientes registros
 ## CORS
 
 El backend acepta peticiones desde **cualquier origen** (`*`) con los métodos `GET`, `POST`, `PUT`, `DELETE` y `OPTIONS`. Esto permite conectarlo directamente desde el frontend React corriendo en `http://localhost:5173` sin configuración adicional.
+
+> **Nota:** El campo `password` se incluye en las respuestas JSON. Esto es intencional para simplificar el lab; en una aplicación real se ocultaría con `@JsonIgnore`.
 
 ---
 
