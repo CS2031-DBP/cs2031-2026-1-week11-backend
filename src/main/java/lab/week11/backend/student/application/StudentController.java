@@ -1,5 +1,6 @@
 package lab.week11.backend.student.application;
 
+import lab.week11.backend.course.domain.Course;
 import lab.week11.backend.student.domain.Student;
 import lab.week11.backend.student.domain.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/student")
@@ -28,12 +30,10 @@ public class StudentController {
 
     @PostMapping
     public ResponseEntity<Student> createUser(@RequestBody Student student) {
-        Student createdStudent = studentService.createUser(student);
+        Student created = studentService.createUser(student);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(createdStudent.getId())
-                .toUri();
-        return ResponseEntity.created(location).body(createdStudent);
+                .path("/{id}").buildAndExpand(created.getId()).toUri();
+        return ResponseEntity.created(location).body(created);
     }
 
     @PutMapping("/{id}")
@@ -45,5 +45,24 @@ public class StudentController {
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         studentService.deleteUser(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/courses")
+    public ResponseEntity<Set<Course>> getStudentCourses(@PathVariable Long id) {
+        return ResponseEntity.ok(studentService.getStudentCourses(id));
+    }
+
+    @PostMapping("/{studentId}/enroll/{courseId}")
+    public ResponseEntity<Student> enrollStudent(
+            @PathVariable Long studentId,
+            @PathVariable Long courseId) {
+        return ResponseEntity.ok(studentService.enrollStudentInCourse(studentId, courseId));
+    }
+
+    @DeleteMapping("/{studentId}/enroll/{courseId}")
+    public ResponseEntity<Student> unenrollStudent(
+            @PathVariable Long studentId,
+            @PathVariable Long courseId) {
+        return ResponseEntity.ok(studentService.unenrollStudentFromCourse(studentId, courseId));
     }
 }
